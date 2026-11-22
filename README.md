@@ -52,11 +52,6 @@ Rscript --vanilla tests/run_aggregate_methods.R
 
 The integration suite writes one-step holdout results for the bundled synthetic series to `tests/holdout_results.csv`. The included `manifest.json` describes the application entry point and R dependencies for Connect Cloud.
 
-## Project origin
-
-This edition adapts Eren Yaman Kendi's public Group 75 course project (revision `55dc880`) to the provided Group 6 starter. It retains the starter's individual-unit learning curve and its choice of MAD, MSE or MAPE for moving-average window selection. [Group 75 reference project](https://github.com/erenyamankendi/production_planning_group75/tree/55dc88075b072fc5a128e9bee80f0fe1d9ff68e8)
-
-
 ## Interface edition
 
-This edition applies a separate visual theme and navigation labels. Forecasting, aggregate-planning, data-processing and learning-curve calculations remain in the existing R modules. The project-origin note above is retained.
+This edition applies a separate visual theme and navigation labels. Forecasting, aggregate-planning, data-processing and learning-curve calculations remain in the existing R modules.
