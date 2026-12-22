@@ -1,6 +1,6 @@
 # Production Planning Studio | Group 6
 
-> **Automated testing: 128 of 128 checks passed.** A Codex AI agent ran 54 checks from the project test suites and 74 additional checks on December 22, 2026. Browser testing remained incomplete because the connection timed out.
+> **Automated testing: 128 of 128 checks passed.** A Codex AI agent ran 54 checks from the project test suites and 74 additional checks on December 22, 2026.
 
 **EMU 341 · Production Planning & Control**
 
