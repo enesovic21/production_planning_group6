@@ -6,14 +6,6 @@
 
 This R Shiny application helps users forecast demand, compare production plans, evaluate facility layouts and locations, and set inventory policies. Start with the included examples or upload your own data.
 
-## Getting started
-
-Install [R](https://cloud.r-project.org/) and extract the entire ZIP archive. Keep the `R/` folder next to `app.R`. The first launch may take a few minutes if the application needs to download missing packages from CRAN.
-
-- **Windows** — Double-click `Run_App_Windows.bat` and keep the terminal window open while using the app.
-- **RStudio** — Open `production_planning_group6.Rproj`, open `app.R`, and click **Run App**.
-
-If package installation fails, check your internet connection and run `source("setup.R")` in the RStudio Console from the project folder. Then click **Run App** again.
 
 ## Workspaces
 
