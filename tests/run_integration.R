@@ -8,15 +8,18 @@ local({
   fixture <- file.path(app,"tests","fixtures","seasonal_demand.csv")
   data <- read.csv(fixture)
   parent <- function(input,output,session) {
-    dataset <- data_management_server("data")
-    methods <- forecasting_server("forecasting",dataset)
+    methods <- forecasting_server("forecasting")
   }
   shiny::testServer(parent,{
-    session$setInputs(`data-file`=data.frame(name="seasonal_demand.csv",size=file.info(fixture)$size,type="text/csv",datapath=fixture),
-      `data-target`="Demand",`data-period_column`="Period",`data-time_unit`="period",`data-separator`="auto",`data-decimal`=".")
-    session$flushReact()
-    stopifnot(length(dataset()$y)==48L)
-    for (id in pp_catalog()$id) {
+    ids <- pp_catalog()$id
+    for (id in ids) {
+      prefix <- paste0("forecasting-method_",id,"-data-")
+      inputs <- list(file=data.frame(name="seasonal_demand.csv",size=file.info(fixture)$size,
+        type="text/csv",datapath=fixture),target="Demand",period_column="Period",
+        time_unit="period",separator="auto",decimal=".")
+      do.call(session$setInputs,setNames(inputs,paste0(prefix,names(inputs))))
+      stopifnot(length(methods[[id]]$current()$data$y)==48L)
+      if (id=="moving_average") stopifnot(!is.null(methods$holt$current()$error))
       values <- list(n=3,weights="0.5, 0.3, 0.2",parameter_mode="manual",alpha=.2,beta=.1,gamma=.1,
         init_mode="regression",init_count=NA_real_,init_level=NA_real_,init_slope=NA_real_,period=4,start_phase=1,
         season_type="additive",p=1,d=1,q=1,include_constant=TRUE,run=0)
@@ -26,14 +29,27 @@ local({
       result <- methods[[id]]$result()
       stopifnot(!is.null(result),is.finite(result$forecast),result$metrics$count>0)
     }
-    session$setInputs(`data-table_cell_edit`=list(row=1L,col=1L,value="94"))
-    stopifnot(all(vapply(methods,function(module)is.null(module$result()),logical(1))))
-    session$setInputs(`data-table_cell_edit`=list(row=1L,col=1L,value=""))
-    stopifnot(!is.null(tryCatch({dataset();NULL},error=identity)))
-    session$setInputs(`data-table_cell_edit`=list(row=1L,col=1L,value="93"))
-    stopifnot(length(dataset()$y)==48L)
+    # Replace just one series with a different worksheet and column names.
+    book <- tempfile(fileext=".xlsx")
+    writexl::write_xlsx(list(Other=data,Monthly=data.frame(Month=1:12,Sales=101:112)),book)
+    session$setInputs(`forecasting-method_moving_average-data-file`=data.frame(
+      name="sales.xlsx",size=file.info(book)$size,type="application/octet-stream",datapath=book),
+      `forecasting-method_moving_average-data-sheet`="Monthly",
+      `forecasting-method_moving_average-data-target`="Sales",
+      `forecasting-method_moving_average-data-period_column`="Month")
+    stopifnot(is.null(methods$moving_average$result()))
+    session$setInputs(`forecasting-method_moving_average-run`=2)
+    stopifnot(methods$moving_average$result()$forecast == 111)
+    session$setInputs(`forecasting-method_moving_average-data-table_cell_edit`=list(row=12L,col=1L,value="115"))
+    stopifnot(is.null(methods$moving_average$result()))
+    session$setInputs(`forecasting-method_moving_average-run`=3)
+    stopifnot(methods$moving_average$result()$forecast==112)
+    session$setInputs(`forecasting-method_moving_average-data-table_cell_edit`=list(row=1L,col=1L,value=""))
+    stopifnot(!is.null(methods$moving_average$current()$error))
+    for(other in methods[-1]) stopifnot(!is.null(other$result()),all(other$current()$data$y==data$Demand))
+    unlink(book)
   })
-  cat("PASS: all 11 modules share uploaded data, calculate, invalidate together and block incomplete data.\n")
+  cat("PASS: all 11 methods accept separate uploads. Worksheet changes and edits affect only one method.\n")
   y <- data$Demand
   cutoff <- length(y)-4L
   base <- y[seq_len(cutoff)]

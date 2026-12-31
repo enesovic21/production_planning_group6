@@ -57,9 +57,9 @@ forecasting_method_ui <- function(id, method) {
       if (method == "ma") shiny::p(class = "help-block", "This MA model uses past shocks. It is different from the Moving Average forecasting method."))
   }
   shiny::sidebarLayout(
-    shiny::sidebarPanel(shiny::h4("Model settings"), shiny::p("Data are supplied by Data Management."),
+    shiny::sidebarPanel(data_management_ui(ns("data")), shiny::hr(), shiny::h4("Model settings"),
       controls, shiny::hr(), shiny::actionButton(ns("run"), "Run Forecast", class = "btn-primary", icon = shiny::icon("play"))),
-    shiny::mainPanel(shiny::h3(label), pp_forecast_hint(method), shiny::uiOutput(ns("status")),
+    shiny::mainPanel(shiny::h3(label), pp_forecast_hint(method), shiny::uiOutput(ns("data-status")), shiny::uiOutput(ns("status")),
       shiny::h4(shiny::textOutput(ns("next_forecast"))),
       shiny::tabsetPanel(
         shiny::tabPanel("Forecast", shiny::plotOutput(ns("forecast_plot"), height = "340px"),
@@ -67,6 +67,7 @@ forecasting_method_ui <- function(id, method) {
           pp_presentation_hint("Read the errors", "MAD is in the original units. MSE gives more weight to large misses. MAPE expresses the error as a percentage."),
           shiny::textOutput(ns("accuracy_scope")),
           shiny::tableOutput(ns("metrics")), shiny::h4("Forecasts by period"), DT::DTOutput(ns("forecast_table"))),
+        shiny::tabPanel("Data preview", forecast_preview_ui(ns("data"))),
         shiny::tabPanel("Method details", shiny::tableOutput(ns("parameters")),
           shiny::uiOutput(ns("extra_details")),
           if (method %in% c("seasonal_factors", "decomposition")) shiny::tableOutput(ns("seasonal_table")),
@@ -81,8 +82,10 @@ forecasting_method_ui <- function(id, method) {
       )))
 }
 
-forecasting_method_server <- function(id, method, data_bundle) {
+forecasting_method_server <- function(id, method, data_bundle = NULL) {
+  force(method)
   shiny::moduleServer(id, function(input, output, session) {
+    if (is.null(data_bundle)) data_bundle <- data_management_server("data")
     parameters <- shiny::reactive({
       params <- list(n = input$n, search_max = input$search_max, criterion = input$criterion,
         parameter_mode = input$parameter_mode, alpha = input$alpha, beta = input$beta, gamma = input$gamma,
@@ -283,10 +286,10 @@ forecasting_ui <- function(id) {
   do.call(shiny::tabsetPanel, c(list(id = ns("group")), groups))
 }
 
-forecasting_server <- function(id, data_bundle) {
+forecasting_server <- function(id) {
   shiny::moduleServer(id, function(input, output, session) {
     catalog <- pp_catalog()
-    modules <- lapply(catalog$id, function(method) forecasting_method_server(paste0("method_", method), method, data_bundle))
+    modules <- lapply(catalog$id, function(method) forecasting_method_server(paste0("method_", method), method))
     stats::setNames(modules, catalog$id)
   })
 }

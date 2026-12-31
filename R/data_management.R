@@ -81,9 +81,8 @@ pp_index <- function(values, n, unit = "period") {
 
 data_management_ui <- function(id) {
   ns <- shiny::NS(id)
-  shiny::sidebarLayout(
-    shiny::sidebarPanel(
-      shiny::h4("Dataset"),
+  shiny::tagList(
+      shiny::h4("Input data"),
       shiny::fileInput(ns("file"), "Upload Excel or CSV", accept = c(".xlsx", ".csv")),
       shiny::uiOutput(ns("excel_sheet_ui")),
       shiny::tags$details(shiny::tags$summary("CSV import settings"),
@@ -95,18 +94,18 @@ data_management_ui <- function(id) {
         choices = c("Use row order" = "", "Period"), selected = "Period", selectize = FALSE),
       shiny::selectInput(ns("time_unit"), "Calendar interval (for dates)",
         c("Numeric periods / row order" = "period", "Hourly" = "hour", "Daily" = "day", "Weekly" = "week", "Monthly" = "month", "Quarterly" = "quarter", "Yearly" = "year")),
-      shiny::hr(),
-      shiny::actionButton(ns("add_row"), "Add row", icon = shiny::icon("plus")),
-      shiny::br(), shiny::br(),
-      shiny::actionButton(ns("delete_rows"), "Delete selected rows", icon = shiny::icon("trash")),
-      shiny::br(), shiny::br(),
-      shiny::actionButton(ns("sort_rows"), "Sort by period", icon = shiny::icon("sort")),
-      shiny::p(class = "help-block", "Double-click a cell to edit. Empty target cells must be completed before forecasting.")
-    ),
-    shiny::mainPanel(shiny::h3("Data Management"),
-                     pp_presentation_hint("Start here", "Choose the period column and the numeric series to forecast. Use Sort by period if the rows are out of order."),
-                     shiny::uiOutput(ns("status")),
-                     DT::DTOutput(ns("table")))
+      shiny::helpText("This file is used only by this method. Open Data preview to edit rows.")
+  )
+}
+
+forecast_preview_ui <- function(id) {
+  ns <- shiny::NS(id)
+  shiny::tagList(
+    shiny::actionButton(ns("add_row"), "Add row", icon = shiny::icon("plus")),
+    shiny::actionButton(ns("delete_rows"), "Delete selected rows", icon = shiny::icon("trash")),
+    shiny::actionButton(ns("sort_rows"), "Sort by period", icon = shiny::icon("sort")),
+    shiny::helpText("Double-click a cell to edit it. After a change, run the forecast again."),
+    DT::DTOutput(ns("table"))
   )
 }
 
@@ -240,8 +239,8 @@ data_management_server <- function(id) {
     })
     bundle <- shiny::reactive({
       if (!is.null(rv$import_error)) pp_stop(rv$import_error)
-      if (!nrow(rv$data)) pp_stop("Upload a dataset or add rows in Data Management.")
-      if (is.null(input$target) || !input$target %in% names(rv$data)) pp_stop("Select a numeric target series in Data Management.")
+      if (!nrow(rv$data)) pp_stop("Upload a dataset or add rows in Data preview.")
+      if (is.null(input$target) || !input$target %in% names(rv$data)) pp_stop("Select a numeric target series.")
       y <- pp_series(rv$data[[input$target]])
       values <- if (is.null(input$period_column) || !nzchar(input$period_column)) NULL else rv$data[[input$period_column]]
       index <- pp_index(values, length(y), input$time_unit)

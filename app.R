@@ -43,9 +43,8 @@ if (!exists("data_management_ui", mode = "function", inherits = TRUE)) {
 
 ui <- navbarPage("OPS | Production Studio",
   windowTitle = "Production Studio | EMU 341",
-  tabPanel("Data Workspace", data_management_ui("data"), icon = icon("database")),
-  tabPanel("Forecast Lab", forecasting_ui("forecasting"), icon = icon("chart-line")),
-  tabPanel("Production Plans", aggregate_planning_ui("aggregate"), icon = icon("industry")),
+  tabPanel("Forecasting", forecasting_ui("forecasting"), icon = icon("chart-line")),
+  tabPanel("Aggregate Planning", aggregate_planning_ui("aggregate"), icon = icon("industry")),
   tabPanel("Facility Layout", facility_layout_ui("layout"), icon = icon("table-cells")),
   tabPanel("Facility Location", facility_location_ui("location"), icon = icon("location-dot")),
   tabPanel("Inventory Planning", inventory_planning_ui("inventory"), icon = icon("boxes-stacked")),
@@ -56,8 +55,7 @@ ui <- navbarPage("OPS | Production Studio",
 )
 
 server <- function(input, output, session) {
-  dataset <- data_management_server("data")
-  forecasting_server("forecasting", data_bundle = dataset)
+  forecasting_server("forecasting")
   aggregate_planning_server("aggregate")
   facility_layout_server("layout")
   facility_location_server("location")

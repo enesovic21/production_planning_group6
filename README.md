@@ -6,7 +6,7 @@
 
 We developed this R Shiny application to help planners estimate demand, decide how much to produce and manage inventory. It also helps them compare facility locations and reduce the cost of moving materials between departments.
 
-The five planning modules use tables, charts and cost measures to show how different decisions affect the results. A separate data workspace lets users prepare their demand series before forecasting.
+The five planning modules use tables, charts and cost measures to show how different decisions affect the results. Each of the 11 forecasting methods has its own dataset. Uploading or editing data in one method leaves all other methods unchanged.
 
 ## Getting Started
 
@@ -21,12 +21,20 @@ If package installation fails, check your internet connection and run `source("s
 
 | Workspace | What you can do |
 | --- | --- |
-| Data Management | Upload a CSV or XLSX, select the worksheet, target and period, and edit the series before forecasting. |
 | Forecasting | Compare moving and weighted averages, simple exponential smoothing, quick seasonal factors, Holt, seasonal decomposition, Winters, AR, MA, ARMA and ARIMA. Box-Jenkins parameters are estimated by conditional least squares for the orders you enter. |
 | Aggregate Planning | Choose a chase, level or mixed workforce plan, solve an LP with overtime, idle time and subcontracting, compare transportation allocations, or split production among product families with the square-root rule. |
 | Facility Layout | From-to chart (cost matrix, row and column totals, largest cells) and an assignment model with the Hungarian method (M for pairs that are not allowed, dummy machines when there are more locations). |
 | Facility Location | Weighted factor rating and break-even analysis (cost lines, crossover volumes, cheapest site for a volume), load-distance scores with the centre of gravity, and the single new facility problem: weighted median rule (rectilinear) and Weiszfeld iterations (Euclidean). |
 | Inventory Planning | Upload an item list (Excel or CSV) or enter one item by hand. ABC analysis with a Pareto chart, EOQ with the reorder point (also when the lead time is longer than the cycle), production lot size (EPQ), all-units quantity discount, newsvendor (normal or discrete demand) and a policy table for all items. Results can be downloaded as CSV or Excel. |
+
+### Using a forecasting method
+
+1. Open **Forecasting**, choose a series type and select a method.
+2. Upload an Excel or CSV file under **Input data**. For dates, select the correct calendar interval.
+3. Open **Data preview** to check, sort or edit the rows. You can also enter data manually with **Add row**.
+4. Enter the model settings and click **Run Forecast**. Run it again after changing the data or settings.
+
+To compare methods on the same series, upload the same file in each method.
 
 ## Input and Output Guide
 
@@ -44,12 +52,12 @@ For EPQ, the app warns you if setup takes longer than the time between productio
 
 ## Sample Data
 
-The navigation bar uses **Data Workspace** for Data Management, **Forecast Lab** for Forecasting and **Production Plans** for Aggregate Planning. Sample data loads only when you choose a file or click an example button.
+Sample data loads only when you choose a file or click an example button.
 
 | Task | Where to start |
 | --- | --- |
-| Forecast demand | Upload `forecasting_test_data.xlsx` or `tests/fixtures/seasonal_demand.csv` in **Data Workspace**. Select the series there, then open **Forecast Lab**. |
-| Compare production plans | Upload `examples/aggregate_plan.csv` directly in **Production Plans**. This workspace uses its own demand and working-day data. |
+| Forecast demand | Upload `forecasting_test_data.xlsx` or `tests/fixtures/seasonal_demand.csv` in the selected **Forecasting** method. Select the worksheet for Excel, then choose the target series and period column. |
+| Compare production plans | Upload `examples/aggregate_plan.csv` directly in **Aggregate Planning**. This workspace uses its own demand and working-day data. |
 | Evaluate a layout or location | Open a method in **Facility Layout** or **Facility Location** and click **Load example data**. |
 | Analyze inventory | Click **Load example item list** or upload `examples/inventory_items.xlsx` or `examples/inventory_items.csv`. For discrete newsvendor demand, use `examples/newsvendor_demand.csv`. |
 
@@ -57,7 +65,7 @@ The navigation bar uses **Data Workspace** for Data Management, **Forecast Lab**
 
 On December 31, 2026, a Codex AI agent ran **131 automated checks**. All passed. The four scripts in this repository account for 57 checks. The other 74 ran separately and covered startup, navigation labels, numerical comparisons and invalid inputs.
 
-The project tests cover forecasting, file imports, production costs, facility decisions and inventory policies. They also check how Shiny responds when users edit data or change settings. Browser interactions and deployment on Posit Cloud were not verified.
+The project tests cover forecasting, file imports, production costs, facility decisions and inventory policies. The integration test replaces one CSV with an Excel worksheet, edits its values and checks that the other ten forecasts stay unchanged. Browser interactions and deployment on Posit Cloud were not verified.
 
 To repeat the 57 project checks, run these commands in a terminal from the project folder with `Rscript` on your PATH.
 

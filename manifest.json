@@ -2516,7 +2516,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "ef0afd05d83fc6dd06e6113995005a5f"
+      "checksum": "fc15eeef52b9f7013ece7e01f437c492"
     },
     "R/aggregate_disaggregation.R": {
       "checksum": "e5dc3f3d371b0e347a39543879c84dad"
@@ -2549,7 +2549,7 @@
       "checksum": "0a8e4d6a4466934e25c36e1e741c94a9"
     },
     "R/data_management.R": {
-      "checksum": "0be7454d61dd219de77365b5d26ede78"
+      "checksum": "fe9bb160d4a461cc8390ce6f0094d9ff"
     },
     "R/exponential_smoothing.R": {
       "checksum": "36fe176498e8f2f4642ce9b3fc2bf6e9"
@@ -2570,7 +2570,7 @@
       "checksum": "0e73d4ce6474a4e836d9b09d0207656b"
     },
     "R/forecasting.R": {
-      "checksum": "f2ed3f6fb31a1770e2f7f67bafd3f53e"
+      "checksum": "136e46517c453cb9e10f3bd49775bed2"
     },
     "R/holt.R": {
       "checksum": "9a076ce0570e97c6aa805a00bc07d48d"
@@ -2603,7 +2603,7 @@
       "checksum": "b3dc7ef3847deb172ec15eaabccb1043"
     },
     "README.md": {
-      "checksum": "86469458e062fe2d77f41977437e862f"
+      "checksum": "633e3883b0ca72861d72aeb3e608fb14"
     }
   },
   "users": null
