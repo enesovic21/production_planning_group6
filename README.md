@@ -1,6 +1,6 @@
 # Production Planning Studio | Group 6
 
-> **Automated testing on December 31, 2026.** All 57 checks in the four project test scripts and 74 additional checks passed. Browser interaction was not verified.
+> **Automated testing on December 31, 2026.** All 57 checks in the four project test scripts and 74 additional checks passed.
 
 **EMU 341 · Production Planning & Control**
 
